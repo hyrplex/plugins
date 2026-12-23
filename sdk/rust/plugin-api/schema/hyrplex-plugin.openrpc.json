@@ -1,0 +1,383 @@
+{
+  "components": {
+    "schemas": {
+      "Capabilities": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "`plugin.capabilities`' answer.",
+        "properties": {
+          "api": {
+            "type": "string"
+          },
+          "methods": {
+            "description": "Optional methods this service has.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "api",
+          "methods"
+        ],
+        "title": "Capabilities",
+        "type": "object"
+      },
+      "Refusal": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "A refusal a plugin's action gives.",
+        "properties": {
+          "code": {
+            "description": "UPPER_SNAKE_CASE.",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "Refusal",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "A plugin's connection to the Hyrplex service: the service API's JSON lines (hyrplex.api), ready made on fd 4 (HYRPLEX_API=fd:4) and opened with a hello carrying the launch token read once from fd 3. A plugin started with --hyrplex-serve says hello and sends plugin.serve within 5 s. Requests are {id, method, params}; notifications are {method, params}. Unknown fields are ignored on both sides; every line is at most 4 MiB.",
+    "title": "Hyrplex plugin API",
+    "version": "0.1.0"
+  },
+  "methods": [
+    {
+      "name": "call",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "action",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "input",
+          "required": true,
+          "schema": {
+            "type": "object"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": true
+      },
+      "summary": "Plugin → service: run a service action its grant names (plugin.capabilities and plugin.self always)."
+    },
+    {
+      "name": "ping",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object"
+        }
+      },
+      "summary": "Plugin → service: answers {}."
+    },
+    {
+      "name": "plugin.serve",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object"
+        }
+      },
+      "summary": "Plugin → service: ready to answer invoke (serve mode only)."
+    },
+    {
+      "name": "result",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "result",
+          "required": true,
+          "schema": {
+            "$defs": {
+              "Refusal": {
+                "description": "A refusal a plugin's action gives.",
+                "properties": {
+                  "code": {
+                    "description": "UPPER_SNAKE_CASE.",
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "description": "Plugin → service: the answer to an [`Invoke`].",
+            "properties": {
+              "ok": true,
+              "refusal": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Refusal"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "requestId": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "requestId"
+            ],
+            "title": "Result",
+            "type": "object"
+          }
+        }
+      ],
+      "summary": "Plugin → service (notification): the answer to an invoke."
+    },
+    {
+      "name": "invoke",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "invoke",
+          "required": true,
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "description": "Service → plugin: run one of its actions (serve mode).",
+            "properties": {
+              "action": {
+                "description": "The action's id as the manifest declares it (`issue`).",
+                "type": "string"
+              },
+              "deadlineMs": {
+                "description": "Milliseconds until the service gives up and ends the process.",
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "input": true,
+              "principal": {
+                "description": "Who the call is for.",
+                "type": "string"
+              },
+              "requestId": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "requestId",
+              "action",
+              "input",
+              "principal",
+              "deadlineMs"
+            ],
+            "title": "Invoke",
+            "type": "object"
+          }
+        }
+      ],
+      "summary": "Service → plugin (notification): run one of its actions for a principal before the deadline."
+    },
+    {
+      "name": "cancel",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "cancel",
+          "required": true,
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "description": "Service → plugin: the caller gave up on a request.",
+            "properties": {
+              "requestId": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "requestId"
+            ],
+            "title": "Cancel",
+            "type": "object"
+          }
+        }
+      ],
+      "summary": "Service → plugin (notification): the caller gave up on a request."
+    },
+    {
+      "name": "event",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "event",
+          "required": true,
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "description": "Service → plugin: an event it subscribed to. Never terminal bytes.\nAnswered with a [`Result`]; the next one is sent after that.",
+            "properties": {
+              "atMs": {
+                "description": "Unix ms it happened: it may have waited.",
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "data": true,
+              "deadlineMs": {
+                "description": "Milliseconds until the service gives up and ends the process.",
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "dropped": {
+                "description": "Events dropped before this one because its queue was full.",
+                "format": "uint64",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "requestId": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "revision": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "scope": true,
+              "type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "requestId",
+              "type",
+              "scope",
+              "revision",
+              "atMs",
+              "data",
+              "deadlineMs"
+            ],
+            "title": "Event",
+            "type": "object"
+          }
+        }
+      ],
+      "summary": "Service → plugin (notification): an event it subscribed to; never terminal bytes."
+    },
+    {
+      "name": "shutdown",
+      "paramStructure": "by-name",
+      "params": [],
+      "summary": "Service → plugin (notification): exit within 2 s or the process group is ended."
+    }
+  ],
+  "openrpc": "1.3.2",
+  "x-hello": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "The first line a plugin sends.",
+    "properties": {
+      "client": {
+        "description": "`plugin:<id>`.",
+        "type": "string"
+      },
+      "hello": {
+        "description": "`hyrplex.api`.",
+        "type": "string"
+      },
+      "token": {
+        "description": "The launch token read from fd 3.",
+        "type": "string"
+      },
+      "version": {
+        "description": "The service API version it speaks (`1.x`).",
+        "type": "string"
+      }
+    },
+    "required": [
+      "hello",
+      "version",
+      "client",
+      "token"
+    ],
+    "title": "Hello",
+    "type": "object"
+  },
+  "x-welcome": {
+    "$defs": {
+      "WelcomePlugin": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "launch": {
+            "type": "string"
+          },
+          "mode": {
+            "description": "`run` or `serve`.",
+            "type": "string"
+          },
+          "principal": {
+            "description": "Who this launch acts for: `person`, `agent:<id>` or\n`background`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "launch",
+          "mode",
+          "principal"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "The service's answer to a good hello.",
+    "properties": {
+      "plugin": {
+        "$ref": "#/$defs/WelcomePlugin"
+      },
+      "version": {
+        "type": "string"
+      },
+      "welcome": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "welcome",
+      "version",
+      "plugin"
+    ],
+    "title": "Welcome",
+    "type": "object"
+  }
+}

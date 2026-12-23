@@ -1,0 +1,15 @@
+api = "0.1"
+name = "notify"
+version = "0.1.0"
+summary = "Tells your phone when an agent needs you, finishes or fails"
+license = "Apache-2.0"
+
+[run]
+binary = true
+
+[[contributes.events]]
+type = "agents.state"
+
+[abilities]
+agents = "read"
+network = ["ntfy.sh"]

@@ -1,0 +1,12 @@
+[package]
+name = "hyrplex-plugin-sdk"
+description = "The Rust SDK for Hyrplex CLI plugins: the hello with the fd 3 token, the connection on fd 4, JSON-line framing, calls, and serve mode's invoke dispatch, cancel and shutdown. No dependency on the core, the kernel or features"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+hyrplex-plugin-api = { path = "../plugin-api" }
+serde_json.workspace = true

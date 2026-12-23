@@ -1,0 +1,326 @@
+{
+  "$defs": {
+    "Abilities": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "description": "Service actions it may call by name.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "agents": {
+          "$ref": "#/$defs/AgentsLevel"
+        },
+        "network": {
+          "description": "DNS names it may reach; `[\"*\"]` is any host.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "projects": {
+          "$ref": "#/$defs/ProjectsLevel"
+        },
+        "terminals": {
+          "$ref": "#/$defs/TerminalsLevel"
+        }
+      },
+      "type": "object"
+    },
+    "Action": {
+      "additionalProperties": false,
+      "properties": {
+        "effect": {
+          "$ref": "#/$defs/Effect"
+        },
+        "id": {
+          "type": "string"
+        },
+        "input": {
+          "description": "A JSON Schema file in the repository; an object schema. None: `{}`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timeout_ms": {
+          "description": "Up to 60,000; 2,000 when absent.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "effect"
+      ],
+      "type": "object"
+    },
+    "AgentsLevel": {
+      "oneOf": [
+        {
+          "enum": [
+            "none"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "read",
+          "description": "When one needs the person, finishes or fails; never what it says.",
+          "type": "string"
+        }
+      ]
+    },
+    "Command": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "summary"
+      ],
+      "type": "object"
+    },
+    "Contributes": {
+      "additionalProperties": false,
+      "description": "`[contributes]`.",
+      "properties": {
+        "actions": {
+          "description": "Service actions `plugin.<name>.<id>`.",
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "type": "array"
+        },
+        "commands": {
+          "description": "Subcommands: `hyrplex <name> <command>`.",
+          "items": {
+            "$ref": "#/$defs/Command"
+          },
+          "type": "array"
+        },
+        "events": {
+          "description": "Event types that start it.",
+          "items": {
+            "$ref": "#/$defs/EventSub"
+          },
+          "type": "array"
+        },
+        "skills": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Skills"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Its agent skill."
+        },
+        "tools": {
+          "description": "MCP tools `hyrplex_<tool>`, each bound to one of its actions.",
+          "items": {
+            "$ref": "#/$defs/Tool"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "Effect": {
+      "enum": [
+        "read",
+        "change"
+      ],
+      "type": "string"
+    },
+    "EventSub": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "Interpreter": {
+      "description": "The interpreters a script plugin may name, found on PATH.",
+      "enum": [
+        "sh",
+        "bash",
+        "python3",
+        "node",
+        "deno",
+        "bun",
+        "ruby",
+        "luau"
+      ],
+      "type": "string"
+    },
+    "Os": {
+      "enum": [
+        "macos",
+        "linux",
+        "windows"
+      ],
+      "type": "string"
+    },
+    "ProjectsLevel": {
+      "enum": [
+        "none",
+        "read",
+        "write"
+      ],
+      "type": "string"
+    },
+    "Run": {
+      "additionalProperties": false,
+      "description": "`[run]`: exactly one of `binary = true` or `script = \"…\"` with an\n`interpreter`.",
+      "properties": {
+        "binary": {
+          "description": "A release asset `hyrplex-<name>-<os>-<arch>` for each platform.",
+          "type": "boolean"
+        },
+        "interpreter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Interpreter"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "script": {
+          "description": "A file in the repository, run by `interpreter`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Skills": {
+      "additionalProperties": false,
+      "properties": {
+        "dir": {
+          "description": "`skills/hyrplex-<name>`, holding `SKILL.md`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dir"
+      ],
+      "type": "object"
+    },
+    "TerminalsLevel": {
+      "enum": [
+        "none",
+        "read",
+        "control"
+      ],
+      "type": "string"
+    },
+    "Tool": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "description": "One of its actions' ids.",
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "name": {
+          "description": "Starts `<name>_` (with `-` as `_`); the MCP tool is `hyrplex_<tool>`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "action",
+        "description"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://hyrplex.dev/schemas/hyrplex-plugin-manifest.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A plugin's manifest.",
+  "properties": {
+    "abilities": {
+      "$ref": "#/$defs/Abilities",
+      "default": {},
+      "description": "What it asks for beyond the base."
+    },
+    "api": {
+      "description": "The plugin API range it is built for, as a semver requirement\n(`0.1`).",
+      "type": "string"
+    },
+    "contributes": {
+      "$ref": "#/$defs/Contributes",
+      "default": {},
+      "description": "What it adds."
+    },
+    "license": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "description": "Lowercase letters, digits and `-`, at most 32 characters; equals the\nrepository's `hyrplex-<name>`.",
+      "type": "string"
+    },
+    "os": {
+      "description": "The systems it runs on (`macos`, `linux`, `windows`); empty: all.",
+      "items": {
+        "$ref": "#/$defs/Os"
+      },
+      "type": "array"
+    },
+    "run": {
+      "$ref": "#/$defs/Run",
+      "description": "How it runs: a release binary or a script."
+    },
+    "summary": {
+      "description": "One line, shown in help and the install sheet.",
+      "type": "string"
+    },
+    "version": {
+      "description": "The plugin's own version (semver).",
+      "type": "string"
+    }
+  },
+  "required": [
+    "api",
+    "name",
+    "version",
+    "summary",
+    "run"
+  ],
+  "title": "hyrplex-plugin.toml",
+  "type": "object"
+}

@@ -1,5 +1,5 @@
 name: Register a plugin
-description: Ask for your plugin's name to be added to the Hyrplex plugin index.
+description: Ask for your CLI plugin's name to be added to the Hyrplex plugin index.
 title: "Register "
 body:
   - type: markdown

@@ -1,0 +1,21 @@
+[package]
+name = "hyrplex-plugin-api"
+description = "The Hyrplex plugin API: the manifest and wire types, the ability catalogue and its wording, the published schemas and the static conformance check. No dependency on the core, the kernel or features"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
+# The manifest is TOML; its `api` range is semver; the grant
+# hash is SHA-256.
+toml = { version = "0.8", default-features = false, features = ["parse"] }
+semver = "1"
+sha2 = "0.11"
+
+[dev-dependencies]
+tempfile = "3"

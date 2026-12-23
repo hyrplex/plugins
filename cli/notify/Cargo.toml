@@ -1,0 +1,28 @@
+[package]
+name = "hpx-plugin-notify"
+description = "The notifications plugin: its manifest folder and the `hyrplex-notify` binary"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# For test harnesses: where the built plugin and its folder are.
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "hyrplex-notify"
+path = "src/main.rs"
+
+[dependencies]
+hyrplex-plugin-sdk = { path = "../../sdk/rust/plugin-sdk" }
+hyrplex-plugin-api = { path = "../../sdk/rust/plugin-api" }
+serde_json.workspace = true
+serde.workspace = true
+getrandom = "0.4"
+qrcode = { version = "0.14", default-features = false }
+# Not native-tls: on macOS it needs the Keychain's service, which the
+# sandbox refuses. This checks certificates with the system's own store.
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "platform-verifier"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
