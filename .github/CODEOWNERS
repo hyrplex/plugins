@@ -1,0 +1,5 @@
+# Who must approve a change to these, besides the normal review.
+/.github/ @abdevts
+/desktop/ @abdevts
+/index.json @abdevts
+/index.json.minisig @abdevts

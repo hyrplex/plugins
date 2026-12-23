@@ -1,0 +1,21 @@
+name: Report a plugin
+description: A plugin did something harmful, or isn't what it says it is.
+title: "Report "
+body:
+  - type: markdown
+    attributes:
+      value: Everything here is public. Leave out passwords, tokens and private paths. If telling people how it works would put them at risk, use **Report a vulnerability** on the Security tab instead.
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin
+      description: Its name and version, or its repository.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What did it do?
+      description: What you ran, what happened and how you noticed. Link the code if you found it.
+    validations:
+      required: true
