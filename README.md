@@ -8,7 +8,7 @@ These are plugins for the Hyrplex CLI. Plugins for the desktop app can't be regi
 
 ## What is here
 
-- `index.json`: the signed list of names, once the first one is published.
+- `index.json`: the signed list of names. It has no plugins yet.
 - [`sdk/rust`](sdk/rust): the Rust SDK for CLI plugins. You don't need it: a plugin can be a script in any language.
 - [`cli/notify`](cli/notify): Hyrplex's own notifications plugin, which tells your phone when an agent needs you. It can't be installed by name yet.
 
