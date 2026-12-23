@@ -1,0 +1,25 @@
+name: Register a plugin
+description: Ask for your plugin's name to be added to the Hyrplex plugin index.
+title: "Register "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `hpx plugin register` checks your plugin and fills this in. Everything here is public.
+  - type: input
+    id: repo
+    attributes:
+      label: Repository
+      description: Its public GitHub repository, as OWNER/hyrplex-NAME, with a release.
+      placeholder: acme/hyrplex-greet
+    validations:
+      required: true
+  - type: checkboxes
+    id: agree
+    attributes:
+      label: Before you send it
+      options:
+        - label: I own this repository, or speak for the organization that does.
+          required: true
+        - label: I know Hyrplex can withdraw a plugin, and that this also stops copies people have installed.
+          required: true
